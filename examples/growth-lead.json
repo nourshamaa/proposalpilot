@@ -1,0 +1,14 @@
+{
+  "lead_type": "growth",
+  "firstname": "Jane",
+  "lastname": "Doe",
+  "email": "jane.doe@example.com",
+  "company": "Example Corp",
+  "website": "https://example.com",
+  "phone": "+1 555 0100",
+  "source": "website",
+  "medium": "form",
+  "campaign": "discovery",
+  "consultant_email": "consultant@example.com",
+  "notes": "We want to reduce operating costs and plan our expansion into a new market."
+}
