@@ -108,7 +108,7 @@ curl -X POST "https://<your-n8n>/webhook/lead-webform" \
 
 The blue lane is the **nurture path**; the green lane is the **growth path**, with the AI agent, its tools (Gemini, Tavily, Pinecone) and the approval loop.
 
-![ProposalPilot workflow canvas in n8n](docs/screenshots/workflow-canvas.png)
+![ProposalPilot workflow canvas in n8n](docs/screenshots/1797627371153_image.png)
 
 _More screenshots (approval email, sample generated proposal) coming soon._
 
