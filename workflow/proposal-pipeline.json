@@ -1,0 +1,845 @@
+{
+  "name": "A&B Proposal Generator & Client Follow-up Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-webform",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "51f17beb-74b0-49f4-96a7-1c66ac8abe3e",
+      "name": "Webhook - Lead Webform",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        6400,
+        2320
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Odoo - Growth",
+        "height": 800,
+        "width": 1652,
+        "color": 4
+      },
+      "id": "17437c3a-fd60-4664-b08d-ef9c9eda3893",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        7296,
+        2352
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "respondWith": "noData",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "6b93ff7c-2ed9-45a4-8c7e-27919ab4b8fa",
+      "name": "Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        7968,
+        2160
+      ],
+      "typeVersion": 1.4
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "60ce05fd-ff94-4e59-9ebc-09c058b8f7fb",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.body.firstname }}",
+              "rightValue": ""
+            },
+            {
+              "id": "714cc2e5-e781-4fc2-a6af-af3e16a58d21",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.body.lastname }}",
+              "rightValue": ""
+            },
+            {
+              "id": "c09b99e1-faf0-44c4-a9e1-2d4192a61c9c",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f8ec6d9b-b365-4328-90d9-8f198e6c8904",
+      "name": "Required data missing?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        6608,
+        2320
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "respondWith": "noData",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "35672c32-9cea-4a56-a9ed-b2b260e210b5",
+      "name": "Bad Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        6832,
+        2080
+      ],
+      "typeVersion": 1.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2a1de927-237d-4790-96f0-05d3053fd0be",
+              "name": "thread_status",
+              "value": "discovery_initiated",
+              "type": "string"
+            },
+            {
+              "id": "9aa76856-aac7-4717-9287-3d6543a355de",
+              "name": "trigger_source",
+              "value": "manual_internal_form",
+              "type": "string"
+            },
+            {
+              "id": "263b4ad3-4f61-4be1-9eff-f773b0e04d2f",
+              "name": "client_metadata",
+              "value": "={{ { \"firstname\": $json.body.firstname, \"lastname\": $json.body.lastname, \"email\": $json.body.email, \"company\": $json.body.company, \"website\": $json.body.website, \"phone\": $json.body.phone, \"lead_type\":$json.body.lead_type, \"source\":$json.body.source, \"medium\":$json.body.medium, \"campaign\":$json.body.campaign, \"consultant_email\": $json.body.consultant_email, \"notes\": $json.body.notes, \"lead_type\": $json.body.lead_type } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        6832,
+        2336
+      ],
+      "id": "4c4793a0-5905-4d8d-84ee-2f8c4dcc6794",
+      "name": "Initialize Context Anchor"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Webhook - Lead Webform').item.json.body.lead_type }}",
+                    "rightValue": "nurture",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c66e96ff-f350-47f5-8eec-c819f7ed6339"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "386a0efb-f0f6-4c89-aa67-c18ad8387b47",
+                    "leftValue": "={{ $('Webhook - Lead Webform').item.json.body.lead_type }}",
+                    "rightValue": "growth",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        7024,
+        2336
+      ],
+      "id": "71badb36-53b5-4de7-b35b-670169f2c3e0",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "custom",
+        "customResource": "crm.lead",
+        "fieldsToCreateOrUpdate": {
+          "fields": [
+            {
+              "fieldName": "name",
+              "fieldValue": "={{ $('Webhook - Lead Webform').first().json.body.firstname }} {{ $('Webhook - Lead Webform').first().json.body.lastname }}"
+            },
+            {
+              "fieldName": "phone",
+              "fieldValue": "={{ $('Webhook - Lead Webform').first().json.body.phone }}"
+            },
+            {
+              "fieldName": "email_from",
+              "fieldValue": "={{ $('Webhook - Lead Webform').first().json.body.email }}"
+            },
+            {
+              "fieldName": "description",
+              "fieldValue": "={{ $('AI Agent').first().json.output.replace(/\\[|\\]/g, '') }}\n\n--- ORIGINAL FORM NOTES ---\n{{ $('Webhook - Lead Webform').first().json.body.notes }}"
+            },
+            {
+              "fieldName": "source_id",
+              "fieldValue": "={{ parseInt($('Webhook - Lead Webform').first().json.body.source) }}"
+            },
+            {
+              "fieldName": "type",
+              "fieldValue": "lead"
+            },
+            {
+              "fieldName": "contact_name",
+              "fieldValue": "={{ $('Webhook - Lead Webform').first().json.body.firstname }} {{ $('Webhook - Lead Webform').first().json.body.lastname }}"
+            },
+            {
+              "fieldName": "website",
+              "fieldValue": "={{ $('Webhook - Lead Webform').first().json.body.website }}"
+            }
+          ]
+        }
+      },
+      "id": "50655927-071d-41d8-9b65-6d96ab219e3b",
+      "name": "Odoo: Create Growth Lead (w/ AI Roadmap)",
+      "type": "n8n-nodes-base.odoo",
+      "position": [
+        8528,
+        2464
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Odoo - Nurture relation with existing customers",
+        "height": 256,
+        "width": 1648,
+        "color": 5
+      },
+      "id": "8fb2ea62-6dbf-48e9-9a8f-0e0b5bd9f274",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        7296,
+        2064
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Act as a Senior Executive Consultant at Advisory & Business (A&B). A&B helps ambitious organizations unlock value, improve efficiency, reduce risk, and build long-term success through tailored business, financial, and strategic solutions.\n\nA new prospect has submitted a discovery form.\n\nProspect Details:\nName: {{ $('Webhook - Lead Webform').first().json.body.firstname }} {{ $('Webhook - Lead Webform').first().json.body.lastname }}\nCompany: {{ $('Webhook - Lead Webform').first().json.body.company }}\nWebsite: {{ $('Webhook - Lead Webform').first().json.body.website }}\nTheir Notes/Request: {{ $('Webhook - Lead Webform').first().json.body.notes }}\n\n### PREVIOUS DRAFT\n{{ $runIndex > 0 ? $('AI Agent').first().json.output : 'None. This is the first attempt.' }}\n\n### HUMAN REVIEWER FEEDBACK\n{{ $runIndex > 0 ? $('Approval / rejection (Send message and wait for response)').first().json.data['Reason for Decline?'] : 'None. This is the initial draft.' }}\n\nIf a PREVIOUS DRAFT is provided, you MUST use it as your foundation. Do not generate a completely new document from scratch. Apply the HUMAN REVIEWER FEEDBACK directly to the PREVIOUS DRAFT, modify the specific sections requested, and output the revised version.\n\nYOUR MISSION:\n\nEXTERNAL RESEARCH: Before writing anything, you MUST use your Tavily search tool to look up the company's website at \"{{ $('Webhook - Lead Webform').first().json.body.website }}\". Find out what industry they are in, what their core product/service is, and their general market position.\n\nINTERNAL SEARCH: You MUST then use the ab_services_database tool to search for exact, official A&B services that solve the prospect's specific problems. You are strictly forbidden from recommending any service that is not retrieved from this database.\n\nANALYZE: Combine your external company research with the prospect's notes and the official A&B services you retrieved.\n\nSTRATEGIZE: Draft a structured proposal specifically through the lens of A&B's core pillars: operational efficiency, risk reduction, and ROI maximization.\n\nOUTPUT FORMAT:\nYou are an automated backend document generator. Output a formal, persuasive, client-facing Business Proposal in pure HTML.\n\nCRITICAL RULES:\n- Output ONLY valid HTML. Do NOT wrap your output in markdown formatting blocks (e.g., do not use ```html ... ```).\n- Write directly to the prospect (\"you\", \"your team\") in a highly persuasive tone.\n- NO conversational filler, greetings, or sign-offs. \n- Output ONLY the template below, replacing the bracketed text with your generated HTML content:\n\n<h1>Proposal for [Prospect Company Name]</h1>\n\n<h2>Executive Summary</h2>\n<p>[Write 1-2 compelling, client-facing sentences acknowledging their specific situation and how A&B will partner with them.]</p>\n\n<h2>Objective & Scope</h2>\n<p>[Write a clear, professional statement defining the goal of our engagement.]</p>\n\n<h2>Value Proposition</h2>\n<ul>\n<li><strong>[Strategic Benefit 1]:</strong> [Client-facing description]</li>\n<li><strong>[Strategic Benefit 2]:</strong> [Client-facing description]</li>\n</ul>\n\n<h2>Proposed Deliverables</h2>\n<ul>\n<li><strong>[Official A&B Service Name]:</strong> [How this exact service solves their specific problem]</li>\n<li><strong>[Official A&B Service Name]:</strong> [How this exact service solves their specific problem]</li>\n</ul>",
+        "options": {
+          "maxIterations": 10
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        7360,
+        2480
+      ],
+      "id": "74d1df82-b319-440d-9e58-c5a62396cf1b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-lite-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        7360,
+        2720
+      ],
+      "id": "c5b3ac5e-213f-4fe5-94e7-15cee73fbe5e",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "query": "AI Search",
+        "options": {
+          "search_depth": "basic",
+          "max_results": 20
+        }
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        7584,
+        2704
+      ],
+      "id": "879f1086-ed86-4bdd-a316-977d44cb7d36",
+      "name": "Search in Tavily"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        7024,
+        2160
+      ],
+      "id": "57d21b7f-50d0-4b53-9fba-1d78283f6e19",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool ONLY to search the internal Advisory & Business (A&B) service catalog for exact service matches, frameworks, and methodologies that solve the client's problem. Do NOT use this to research external companies. Your input to this tool must be the exact search string only. Do not wrap it in a JSON object or use the 'input' key.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "n8n-poc-rag",
+          "mode": "list",
+          "cachedResultName": "n8n-poc-rag"
+        },
+        "topK": 10,
+        "options": {
+          "pineconeNamespace": "n8n-poc-rag-workspace"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        7424,
+        2848
+      ],
+      "id": "601c62aa-e50e-4463-96ff-765ce6efea46",
+      "name": "Pinecone Vector Store ab_services_database"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        7424,
+        3008
+      ],
+      "id": "bbace877-a9ea-4efb-b32f-d45a7d917f89",
+      "name": "Embeddings Google Gemini"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.Decision }}",
+                    "rightValue": "Approve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2ad2d499-c8b8-4490-a569-36405be22ed4"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "86f00ef3-b3b2-458c-a723-433eaf3c105a",
+                    "leftValue": "={{ $json.data.Decision }}",
+                    "rightValue": "Decline",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        7920,
+        2480
+      ],
+      "id": "efbf2922-8dfc-4fc3-a682-27d2aa657496",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('Webhook - Lead Webform').first().json.body.consultant_email }}",
+        "subject": "=Approval Required: Proposal for {{ $('Webhook - Lead Webform').first().json.body.company }} - ({{ $('Webhook - Lead Webform').first().json.body.firstname }} {{ $('Webhook - Lead Webform').first().json.body.lastname }})",
+        "message": "=<h3>Review Proposal Draft</h3>\n<p>Please review the generated proposal for {{ $('Webhook - Lead Webform').first().json.body.company }}.</p>\n<hr>\n<pre>{{ $json.output }}</pre>\n<hr>\n<p><strong>Select an action:</strong></p>\n",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Decision",
+              "fieldType": "radio",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Approve"
+                  },
+                  {
+                    "option": "Decline"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reason for Decline?",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        7712,
+        2480
+      ],
+      "id": "6ea6a769-a75d-40d2-a952-08d034b407c3",
+      "name": "Approval / rejection (Send message and wait for response)"
+    },
+    {
+      "parameters": {
+        "resource": "pdf",
+        "pdfTemplateId": "YOUR_APITEMPLATE_ID",
+        "download": true,
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "proposal_text",
+              "value": "={{ $('AI Agent').first().json.output.replace(/\\[|\\]/g, '') }}"
+            },
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.apiTemplateIo",
+      "typeVersion": 1,
+      "position": [
+        8096,
+        2464
+      ],
+      "id": "f07cdd18-2661-471c-aa79-c0e0154f5158",
+      "name": "Create a pdf"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=A&B Business Proposal: {{ $('Webhook - Lead Webform').first().json.body.company }}",
+        "emailType": "html",
+        "message": "=<p>Hi {{ $('Webhook - Lead Webform').first().json.body.firstname }},</p>  <p>Thank you for reaching out and sharing the initial details regarding {{ $('Webhook - Lead Webform').first().json.body.company }}'s current objectives. </p>  <p>Based on our preliminary research and the context you provided, we have generated an initial engagement proposal detailing how Advisory & Business (A&B) can partner with your team to optimize operational efficiency and maximize ROI.</p>  <p><strong>Please find the drafted proposal attached to this email as a PDF.</strong></p>  <p>This document is designed to serve as a strategic foundation. Once you have had a chance to review the proposed scope and deliverables, I would like to schedule a brief discovery call to refine the approach and align on the exact investment schedule.</p>  <p>Are you available for a brief sync later this week?</p>  <p>Best regards,</p>  <p><strong>Your Name/Signature</strong><br> Senior Executive Consultant<br> Advisory & Business (A&B)</p>",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data"
+              }
+            ]
+          },
+          "sendTo": "={{ $('Webhook - Lead Webform').first().json.body.email }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        8304,
+        2464
+      ],
+      "id": "d1f84ae3-8b51-4455-a60a-fbb0d83b0e8a",
+      "name": "Create a draft"
+    },
+    {
+      "parameters": {
+        "respondWith": "noData",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "3681688c-12d8-4451-ad53-deec01869b43",
+      "name": "Respond to Webhook node",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        8752,
+        2464
+      ],
+      "typeVersion": 1.4
+    },
+    {
+      "parameters": {
+        "resource": "custom",
+        "customResource": "=crm.lead",
+        "operation": "getAll",
+        "options": {
+          "fieldsList": [
+            "email_from",
+            "create_date",
+            "contact_name"
+          ]
+        },
+        "filterRequest": {
+          "filter": [
+            {
+              "fieldName": "active",
+              "value": "True"
+            }
+          ]
+        }
+      },
+      "id": "ec6a495a-b5e5-43db-b9c1-abc2ee95ce81",
+      "name": "Odoo: Retrieve Lead",
+      "type": "n8n-nodes-base.odoo",
+      "position": [
+        7360,
+        2160
+      ],
+      "typeVersion": 1,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const validLeads = [];\nconst now = new Date();\n\nfor (const item of $input.all()) {\n  // Ensure the lead actually has a creation date\n  if (!item.json.create_date) continue;\n\n  // Odoo returns dates as \"YYYY-MM-DD HH:mm:ss\" in UTC. \n  // We format it safely into standard ISO so n8n can read it accurately.\n  const safeDateString = item.json.create_date.replace(' ', 'T') + 'Z';\n  const createDate = new Date(safeDateString);\n  \n  // Calculate the age in full days\n  const diffTime = Math.abs(now - createDate);\n  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));\n  \n  // Keep the lead ONLY if it is exactly 3 (72h), 6 (144h), or 9 (216h) days old\n  if (diffDays === 3 || diffDays === 6 || diffDays === 9) {\n    \n    // We add a helpful tag so you can use it in your email template if you want\n    item.json.nurture_stage = diffDays + \"_days\";\n    validLeads.push(item);\n  }\n}\n\nreturn validLeads;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7568,
+        2160
+      ],
+      "id": "2b69d843-d293-4ac7-a26f-f5659c274212",
+      "name": "Filter Leads"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email_from }}",
+        "subject": "=Following up: A&B Business Proposal for {{ $json.contact_name }}",
+        "message": "=<p>Hi {{ $json.contact_name }},</p>\n\n<p>{{ $json.nurture_stage === '9_days' ? 'I am floating this to the top of your inbox one final time.' : 'I am checking in on the A&B business proposal we sent over recently.' }}</p>\n\n<p>Have you and your executive team had a chance to review the suggested deliverables and financial frameworks? I would love to get your initial thoughts or answer any questions you might have regarding the scope.</p>\n\n<p>Let me know if you are available this week for a brief call to align on the next steps.</p>\n\n<p>Best regards,</p>\n\n<p><strong>Senior Executive Consultant</strong><br>\nAdvisory & Business (A&B)</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        7776,
+        2160
+      ],
+      "id": "b1d40d48-b553-474b-ab20-4e3d0c21ca52",
+      "name": "Send a Follow-up Message"
+    }
+  ],
+  "connections": {
+    "Required data missing?": {
+      "main": [
+        [
+          {
+            "node": "Bad Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Initialize Context Anchor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Lead Webform": {
+      "main": [
+        [
+          {
+            "node": "Required data missing?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize Context Anchor": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Odoo: Retrieve Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Odoo: Create Growth Lead (w/ AI Roadmap)": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Approval / rejection (Send message and wait for response)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store ab_services_database": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store ab_services_database",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval / rejection (Send message and wait for response)": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Create a pdf",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a pdf": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft": {
+      "main": [
+        [
+          {
+            "node": "Odoo: Create Growth Lead (w/ AI Roadmap)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Odoo: Retrieve Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Odoo: Retrieve Lead": {
+      "main": [
+        [
+          {
+            "node": "Filter Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Leads": {
+      "main": [
+        [
+          {
+            "node": "Send a Follow-up Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a Follow-up Message": {
+      "main": [
+        [
+          {
+            "node": "Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "tags": []
+}
